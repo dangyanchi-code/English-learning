@@ -118,6 +118,18 @@
   .vcard .zh.hidden{visibility:hidden}
   .vcard .reveal{margin-top:10px;font-size:12.5px;background:none;border:none;
     color:var(--accent);cursor:pointer;padding:0;font-family:inherit;text-decoration:underline}
+  /* 可展开的生词卡 */
+  .vcard[role="button"]{cursor:pointer;transition:box-shadow .15s,border-color .15s,transform .15s}
+  .vcard[role="button"]:hover{border-color:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.07)}
+  .vcard[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .vcard .vmore{display:none;margin-top:12px;padding-top:11px;border-top:1px dashed var(--rule)}
+  .vcard[aria-expanded="true"] .vmore{display:block}
+  .vcard .vdef{margin:0 0 9px;font-size:13.5px;line-height:1.7;color:var(--soft)}
+  .vcard .vdef:last-child{margin-bottom:0}
+  .vcard .vdef em{color:var(--ink);font-style:italic}
+  .vcard .vk{display:inline-block;margin-right:8px;font-size:10.5px;letter-spacing:.1em;
+    color:var(--red);font-weight:700;text-transform:uppercase}
+  .vcard .vexp{display:inline-block;margin-top:9px;font-size:11.5px;color:var(--muted)}
 
   /* 选词填空 / 阅读理解的样式（.q .opt .bank）已随两个模块一起删除。 */
   .blank{width:104px;border:1px solid var(--rule);border-radius:6px;padding:3px 7px;
@@ -242,10 +254,20 @@ function setScore(id, part, got, total){
   m[part] = { got: got, total: total, at: Date.now() };
   saveProgress(p);
 }
+/* 词汇练习：连同每题的作答一起存，刷新/退出后能接着做 */
+function setQuiz(id, answers, got, total){
+  var p = loadProgress(); var m = p[id] || (p[id] = {});
+  m.wquiz = { got: got, total: total, at: Date.now(), answers: answers };
+  saveProgress(p);
+}
+function quizState(id){
+  var m = loadProgress()[id];
+  return (m && m.wquiz) || null;
+}
 function modSummary(id){
   var m = loadProgress()[id]; if(!m) return null;
   var got=0, tot=0, n=0;
-  ['vocab','trans','essay'].forEach(function(k){
+  ['vocab','wquiz','trans','essay'].forEach(function(k){
     if(m[k]){ got+=m[k].got; tot+=m[k].total; n++; }});
   return n ? {got:got, tot:tot, parts:n} : null;
 }
@@ -300,6 +322,9 @@ function renderModule(slug){
   var meta = SITE_INDEX.modules.filter(function(m){return m.slug===slug;})[0];
   if(!meta){ location.hash='#/'; return; }
   fetch('data/' + slug + '.json').then(function(r){ return r.json(); }).then(function(d){
+    // notes-v1 数据没有 id 字段；进度以 slug 为键，缺了就补上，否则 setQuiz
+    // 会全部写进 "undefined"，既不在卡片上显示，各篇之间还会互相覆盖
+    d.id = d.id || slug;
     MOD = d; drawModule(meta, d);
   }).catch(function(){
     $('#view-module').innerHTML = '<p class="empty">数据加载失败。</p>';
@@ -360,7 +385,7 @@ function showTab(k){
   if(k==='bg')     p.innerHTML = tabBg(MOD);
   if(k==='text')   p.innerHTML = tabReadNoted(MOD);
   if(k==='coll')   p.innerHTML = tabColl(MOD);
-  if(k==='nvocab') p.innerHTML = tabNoteVocab(MOD);
+  if(k==='nvocab'){ p.innerHTML = tabNoteVocab(MOD); bindVocabCards(); }
   if(k==='wquiz'){ p.innerHTML = tabWQuiz(MOD); bindWQuiz(); }
   if(k==='sent')   p.innerHTML = tabSent(MOD);
   if(k==='tw'){    p.innerHTML = tabTW(MOD); bindTW(); }
@@ -419,23 +444,83 @@ function tabColl(d){
   return out;
 }
 function tabNoteVocab(d){
-  var out = ntHead('生词学习', 'Vocabulary');
+  var out = ntHead('生词学习', 'Vocabulary', '点开卡片看英英释义、原文用法与搭配。');
+  var n = 0;
   d.vocab.forEach(function(g){
     out += '<h4 class="grp">' + esc(g.title)
       + (g.en ? ' <span>' + esc(g.en.toUpperCase()) + '</span>' : '')
       + (g.note ? ' <span>' + esc(g.note) + '</span>' : '') + '</h4>'
       + '<div class="vcards">';
     g.items.forEach(function(w){
-      out += '<div class="vcard"><div class="top">'
+      var def = (d.vocabDefs && d.vocabDefs[w[0]]) || '';
+      var colls = collsFor(d, w[0]);
+      var usage = usageWindow(w[4], w[0]);
+      out += '<article class="vcard" data-vc="' + (n++) + '" tabindex="0" role="button"'
+        + ' aria-expanded="false"><div class="top">'
         + '<span class="term">' + esc(w[0]) + '</span>'
         + '<span class="ipa">' + esc(w[1]) + '</span>'
         + '<span class="pos">' + esc(w[2]) + '</span></div>'
         + '<p class="def">' + esc(w[3]) + '</p>'
-        + '<p class="quote">“' + esc(w[4]) + '”</p></div>';
+        + '<div class="vmore">'
+        + (def ? '<p class="vdef"><span class="vk">英英释义</span>' + esc(def) + '</p>' : '')
+        + (usage ? '<p class="vdef"><span class="vk">原文用法</span><em>' + esc(usage) + '</em></p>' : '')
+        + (colls.length ? '<p class="vdef"><span class="vk">常见搭配</span>'
+            + colls.map(function(c){ return '<em>' + esc(c[0]) + '</em>（' + esc(c[1]) + '）'; }).join('；')
+            + '</p>' : '')
+        + '<p class="vdef"><span class="vk">原文例句</span><em>“' + esc(w[4]) + '”</em></p>'
+        + '</div><span class="vexp">展开 ▾</span></article>';
     });
     out += '</div>';
   });
   return out;
+}
+function collsFor(d, word){
+  // 只展示「词组整理」里真实存在的搭配，绝不凭空生成
+  var stem = String(word).toLowerCase().replace(/e$/, '');
+  var out = [];
+  (d.collocations || []).forEach(function(g){
+    (g.items || []).forEach(function(c){
+      if (out.length < 2 && String(c[0]).toLowerCase().indexOf(stem) >= 0) out.push(c);
+    });
+  });
+  return out;
+}
+function usageWindow(quote, word){
+  // 原文里围绕该词的逐字片段（前后各两个词），展示真实搭配语境
+  if (!quote) return '';
+  var toks = String(quote).split(/\s+/);
+  var stem = String(word).toLowerCase().replace(/[^a-z]/g, '').replace(/e$/, '');
+  if (!stem) return '';
+  for (var i = 0; i < toks.length; i++){
+    var t = toks[i].toLowerCase().replace(/[^a-z]/g, '');
+    if (t.indexOf(stem) === 0 || t.indexOf(stem) > 0){
+      var a = Math.max(0, i - 2), b = Math.min(toks.length, i + 3);
+      return toks.slice(a, b).join(' ')
+        .replace(/^[^A-Za-z]+/, '')
+        .replace(/[^A-Za-z.!?]+$/, '');
+    }
+  }
+  return '';
+}
+function bindVocabCards(){
+  var panel = $('#panel');
+  if (panel._vcBound) return;      // 面板节点复用，监听器只装一次
+  panel._vcBound = true;
+  function toggle(card){
+    var on = card.getAttribute('aria-expanded') === 'true';
+    card.setAttribute('aria-expanded', String(!on));
+    var exp = card.querySelector('.vexp');
+    if (exp) exp.textContent = on ? '展开 ▾' : '收起 ▴';
+  }
+  panel.addEventListener('click', function(e){
+    var card = e.target.closest ? e.target.closest('.vcard') : null;
+    if (card && card.getAttribute('role') === 'button') toggle(card);
+  });
+  panel.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var card = e.target.closest ? e.target.closest('.vcard') : null;
+    if (card) { e.preventDefault(); toggle(card); }
+  });
 }
 function wquizItems(d){
   var seen = {}, out = [];
@@ -453,17 +538,19 @@ function wquizItems(d){
 }
 function tabWQuiz(d){
   var items = wquizItems(d);
+  var saved = quizState(d.id);
   var out = ntHead('词汇练习', 'Vocabulary quiz',
-                   '根据英文释义写出单词；不区分大小写，忽略首尾空格。');
+                   '根据英文释义写出单词；不区分大小写，忽略首尾空格。答案会自动保存。');
   out += '<div class="ncard" style="background:var(--card)">';
   items.forEach(function(it, i){
+    var val = (saved && saved.answers && saved.answers[i]) || '';
     out += '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;'
       + 'padding:9px 0;border-bottom:1px solid var(--rule)">'
       + '<span style="color:var(--muted);font-family:var(--serif);font-size:12.5px;'
       + 'min-width:22px">' + (i + 1) + '.</span>'
       + '<span style="flex:1;min-width:220px;font-size:14px">' + esc(it.def) + '</span>'
       + '<input class="blank" data-wq="' + i + '" autocomplete="off" spellcheck="false"'
-      + ' style="width:168px">'
+      + ' style="width:168px" value="' + esc(val) + '">'
       + '<span data-wfb="' + i + '" style="font-size:12.5px;min-width:76px;'
       + 'color:var(--muted)"></span>'
       + '</div>';
@@ -477,6 +564,12 @@ function tabWQuiz(d){
 }
 function bindWQuiz(){
   var items = wquizItems(MOD);
+  function collect(){
+    return items.map(function(_, i){
+      var inp = $('[data-wq="' + i + '"]');
+      return inp ? inp.value : '';
+    });
+  }
   function grade(reveal){
     var got = 0;
     items.forEach(function(it, i){
@@ -502,11 +595,43 @@ function bindWQuiz(){
     });
     if (reveal){
       $('#wq-score').textContent = '已显示答案';
-    } else {
-      $('#wq-score').textContent = got + ' / ' + items.length + ' 分';
-      $('#wq-bar').style.width = (100 * got / items.length) + '%';
-      setScore(MOD.id, 'wquiz', got, items.length);
+      return;
     }
+    $('#wq-score').textContent = got + ' / ' + items.length + ' 分';
+    $('#wq-bar').style.width = (100 * got / items.length) + '%';
+    setQuiz(MOD.id, collect(), got, items.length);
+  }
+  // 输入即保存草稿：中途退出也不丢答案
+  items.forEach(function(_, i){
+    var inp = $('[data-wq="' + i + '"]');
+    if (!inp) return;
+    inp.addEventListener('input', function(){
+      var answers = collect();
+      var got = 0;
+      items.forEach(function(it, k){
+        if ((answers[k] || '').trim().toLowerCase() === it.word.toLowerCase()) got++;
+      });
+      setQuiz(MOD.id, answers, got, items.length);
+      $('#wq-score').textContent = got + ' / ' + items.length + ' 分（已保存）';
+      $('#wq-bar').style.width = (100 * got / items.length) + '%';
+    });
+  });
+  // 恢复上次的作答与得分
+  var saved = quizState(MOD.id);
+  if (saved && saved.answers && saved.answers.length === items.length){
+    var got = 0;
+    items.forEach(function(it, i){
+      var inp = $('[data-wq="' + i + '"]');
+      var fb = $('[data-wfb="' + i + '"]');
+      var mine = (inp.value || '').trim().toLowerCase();
+      var ok = mine === it.word.toLowerCase();
+      if (ok) got++;
+      inp.classList.toggle('correct', ok);
+      inp.classList.toggle('wrong', !!mine && !ok);
+      if (fb) fb.textContent = ok ? '✓' : (mine ? '✗ ' + it.word : '');
+    });
+    $('#wq-score').textContent = got + ' / ' + items.length + ' 分（上次）';
+    $('#wq-bar').style.width = (100 * got / items.length) + '%';
   }
   $('#wq-submit').addEventListener('click', function(){ grade(false); });
   $('#wq-show').addEventListener('click', function(){ grade(true); });
