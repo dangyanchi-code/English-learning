@@ -157,6 +157,27 @@
     color:var(--muted);font-size:12.5px;line-height:1.9}
   @media print{.toolbar,.actions,.scorebar,.tabs,footer.site{display:none}
     .card,.q,.vcard{break-inside:avoid;box-shadow:none}}
+  /* notes-v1 reader */
+  .grp{margin:26px 0 10px;font-size:15px;font-weight:700;color:var(--ink);
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .grp span{font-size:10.5px;letter-spacing:.16em;color:var(--muted);font-weight:600}
+  .ncard{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--red);
+    border-radius:8px;padding:14px 16px;margin:0 0 10px;box-shadow:var(--shadow)}
+  .ncard .t{font-weight:700;margin:0 0 6px;color:var(--ink)}
+  .ncard p{margin:0 0 5px;font-size:14px;line-height:1.75}
+  .ncard .why{color:var(--soft)}
+  .ncard .zh{color:var(--muted);font-size:13.5px}
+  .ncard .tpl{color:var(--red);font-family:var(--serif);font-size:13.5px;margin-top:6px}
+  .ncard .q{float:right;font-family:var(--serif);font-weight:700;color:var(--red);font-size:12px}
+  .ntable{border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+  .nrow{display:grid;grid-template-columns:170px 120px 1fr;gap:14px;padding:10px 14px;
+    border-bottom:1px solid var(--rule);font-size:13.5px;align-items:start}
+  .nrow:last-child{border-bottom:none}
+  .nrow:nth-child(odd){background:var(--card)}
+  .nrow .p{font-weight:700;color:var(--ink)}
+  .nrow .z{color:var(--soft)}
+  .nrow .n{color:var(--muted);font-size:13px}
+  @media(max-width:720px){.nrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -172,9 +193,9 @@
       <h1 class="title"><span>外刊精读</span><span class="cn">外刊精读讲义库</span></h1>
       <p class="lede">把《经济学人》等外刊原文做成六级精读讲义：六级标志词表 · 原文全文 · 精读练习 · 参考答案。每份讲义都按同一套版式生成，可直接打印。</p>
       <div class="stats">
-        <div class="stat"><b>1</b><span>份讲义</span></div>
-        <div class="stat"><b>14</b><span>个六级标志词</span></div>
-        <div class="stat"><b>3</b><span>个主题</span></div>
+        <div class="stat"><b>3</b><span>份讲义</span></div>
+        <div class="stat"><b>69</b><span>个六级标志词</span></div>
+        <div class="stat"><b>7</b><span>个主题</span></div>
       </div>
     </header>
     <div class="toolbar">
@@ -182,6 +203,10 @@
       <div class="chips" id="chips">
         <button class="chip" aria-pressed="true" data-tag="">全部</button>
         <button class="chip" aria-pressed="false" data-tag="人工智能">人工智能</button>
+<button class="chip" aria-pressed="false" data-tag="抗议">抗议</button>
+<button class="chip" aria-pressed="false" data-tag="欧洲">欧洲</button>
+<button class="chip" aria-pressed="false" data-tag="民生">民生</button>
+<button class="chip" aria-pressed="false" data-tag="社会">社会</button>
 <button class="chip" aria-pressed="false" data-tag="科技">科技</button>
 <button class="chip" aria-pressed="false" data-tag="科研">科研</button>
       </div>
@@ -189,7 +214,7 @@
     <div class="grid" id="grid"></div>
     <p class="empty" id="empty" hidden>没有符合该主题的讲义。</p>
     <footer class="site">
-      共 1 份讲义 · 直接在网页上背词、做题、看解析 · 也可打印 PDF
+      共 3 份讲义 · 直接在网页上背词、做题、看解析 · 也可打印 PDF
     </footer>
   </div>
 
@@ -197,7 +222,7 @@
   <div id="view-module" hidden></div>
 </div>
 
-<script id="index-data" type="application/json">{"site": {"title": "外刊精读讲义库", "title_en": "外刊精读", "subtitle": "CET-6 Intensive Reading Library", "note": "把《经济学人》等外刊原文做成六级精读讲义：六级标志词表 · 原文全文 · 精读练习 · 参考答案。每份讲义都按同一套版式生成，可直接打印。"}, "modules": [{"id": "how-ai-can-revolutionise-science", "slug": "how-ai-can-revolutionise-science", "title": "How AI can revolutionise science", "zh": "人工智能如何变革科学", "source": "The Economist · Leaders", "page": "p. 11", "date": "2026-10-11", "topic": "科技与科研", "tags": ["科技", "人工智能", "科研"], "summary": "《经济学人》社论。AI 正在进入几乎所有科学领域，但采用程度差异极大——物理学与天文学论文中 7.2% 涉及 AI，兽医学只有 1.4%。文章把 AI 与显微镜、实验室、计算机相类比，认为真正的障碍不是技术而是社会性的：取决于科研人员是否愿意并且有能力使用这些工具。", "sections": ["词汇表：英文释义 + 原文出处 + 中文，中文直接给出", "原文全文，两栏排版", "PART 1 词汇：看释义写单词（14 题）", "PART 2 汉译英：段落翻译，含作答横线", "PART 3 写作：150–200 词，含作答横线", "参考答案（末页）"], "pdf": "how-ai-can-revolutionise-science.pdf", "pdfSize": "251 KB", "counts": {"words": 14, "vocab": 14}, "words": 14}]}</script>
+<script id="index-data" type="application/json">{"site": {"title": "外刊精读讲义库", "title_en": "外刊精读", "subtitle": "CET-6 Intensive Reading Library", "note": "把《经济学人》等外刊原文做成六级精读讲义：六级标志词表 · 原文全文 · 精读练习 · 参考答案。每份讲义都按同一套版式生成，可直接打印。"}, "modules": [{"id": "how-ai-can-revolutionise-science", "slug": "how-ai-can-revolutionise-science", "title": "How AI can revolutionise science", "zh": "人工智能如何变革科学", "source": "The Economist · Leaders", "page": "p. 11", "date": "2026-10-11", "topic": "科技与科研", "tags": ["科技", "人工智能", "科研"], "summary": "《经济学人》社论。AI 正在进入几乎所有科学领域，但采用程度差异极大——物理学与天文学论文中 7.2% 涉及 AI，兽医学只有 1.4%。文章把 AI 与显微镜、实验室、计算机相类比，认为真正的障碍不是技术而是社会性的：取决于科研人员是否愿意并且有能力使用这些工具。", "sections": ["词汇表：英文释义 + 原文出处 + 中文，中文直接给出", "原文全文，两栏排版", "PART 1 词汇：看释义写单词（14 题）", "PART 2 汉译英：段落翻译，含作答横线", "PART 3 写作：150–200 词，含作答横线", "参考答案（末页）"], "pdf": "how-ai-can-revolutionise-science.pdf", "pdfSize": "251 KB", "counts": {"words": 14, "vocab": 14}, "words": 14, "hasApp": true}, {"id": "france-reels-from-a-weekend-of-riots", "slug": "france-reels-from-a-weekend-of-riots", "title": "France reels from a weekend of riots", "zh": "法国在周末骚乱中震荡", "source": "The Guardian · News", "page": "pp. 1-3", "date": "2026-10-19", "topic": "欧洲社会与民生", "tags": ["社会", "欧洲", "民生", "抗议"], "summary": "《卫报》头版与内页报道。法国爆发大规模骚乱，逾两千人被捕，利摩日的十九世纪市政厅被烧毁；抗议由教育条件和生活成本引发，并蔓延到意大利、葡萄牙、西班牙和阿尔巴尼亚。住房价格与租金飙升是跨国的共同导火索。", "sections": ["词汇表：英文释义 + 原文出处 + 中文，中文直接给出", "原文全文，两栏排版", "PART 1 词汇：看释义写单词（16 题）", "PART 2 汉译英：段落翻译，含作答横线", "PART 3 写作：150–200 词，含作答横线", "参考答案（末页）"], "pdf": "france-reels-from-a-weekend-of-riots.pdf", "pdfSize": "1.0 MB", "counts": {"words": 34, "collocations": 40, "sentences": 8}, "words": 34, "hasApp": true}, {"id": "human-wins-cambridge-word-of-the-year", "slug": "human-wins-cambridge-word-of-the-year", "title": "‘Human’ wins Cambridge dictionary’s word of the year", "zh": "《剑桥词典》年度词汇：Human", "source": "CLOSE READING  ·  WORD OF THE YEAR", "page": "", "date": "2026-12-13", "topic": "", "tags": [], "summary": "一篇只有三百多词的消息，却把一个很大的问题摆到桌面上：当机器开始用“人”的方式说话，“人”这个词反而需要被重新定义。文章的结构很清楚——先给出词典的选择，再摆出两派证据（Dawkins 说它们像人，怀疑者说机制根本不同），接着用两位编者与学者的话把“human”从生物分类变成一条界线，最后用一串候选词收尾。语言上值得学的是：如何用 define A as B、as opposed to、as distinct from 这类结构给一个词划边界。", "sections": ["背景知识", "原文", "词组整理", "生词学习", "好句与模板", "翻译与写作"], "pdf": "human-wins-cambridge-word-of-the-year.pdf", "pdfSize": "772 KB", "counts": {"words": 21, "collocations": 18, "sentences": 6}, "words": 21, "hasApp": true}]}</script>
 <script>
 'use strict';
 var SITE_INDEX = JSON.parse(document.getElementById('index-data').textContent);
@@ -245,9 +270,13 @@ function renderLibrary(){
       + '<div class="tags">' + (m.tags||[]).map(function(t){
           return '<span class="tag">'+esc(t)+'</span>';}).join('') + prog + '</div>'
       + '<div class="actions">'
-      + '<a class="btn primary" href="#/m/' + esc(m.slug) + '">开始学习</a>'
-      + '<a class="btn" href="' + esc(m.pdf) + '" target="_blank" rel="noopener">打印 PDF</a>'
-      + '<a class="btn ghost" href="' + esc(m.pdf) + '" download>下载</a>'
+      // 有答题数据的讲义才给“开始学习”；纯 PDF 讲义直接把 PDF 作为主按钮
+      + (m.hasApp
+          ? '<a class="btn primary" href="#/m/' + esc(m.slug) + '">开始学习</a>'
+            + '<a class="btn" href="' + esc(m.pdf) + '" target="_blank" rel="noopener">打印 PDF</a>'
+            + '<a class="btn ghost" href="' + esc(m.pdf) + '" download>下载</a>'
+          : '<a class="btn primary" href="' + esc(m.pdf) + '" target="_blank" rel="noopener">打开 PDF</a>'
+            + '<a class="btn ghost" href="' + esc(m.pdf) + '" download>下载</a>')
       + '</div></article>';
   }).join('');
   bindChips();
@@ -277,13 +306,27 @@ function renderModule(slug){
   });
 }
 function drawModule(meta, d){
-  TABS = [
-    {k:'read',  name:'原文'},
-    {k:'study', name:'背单词', badge:d.words.length},
-    {k:'vocab', name:'词汇练习', badge:d.vocabQuiz.length},
-    {k:'trans', name:'汉译英'},
-    {k:'essay', name:'写作'}
-  ];
+  // notes-v1：与新版 PDF 一一对应的六段阅读器
+  // 旧数据（content_*.py 导出的三模块）：保留原文/背单词/词汇练习/翻译/写作
+  if (d.format === 'notes-v1') {
+    TABS = [
+      {k:'bg',    name:'背景知识'},
+      {k:'text',  name:'原文', badge:d.article.length},
+      {k:'coll',  name:'词组整理', badge:d.counts.collocations},
+      {k:'nvocab',name:'生词学习', badge:d.counts.words},
+      {k:'sent',  name:'好句与模板', badge:d.counts.sentences},
+      {k:'tw',    name:'翻译与写作'}
+    ];
+  } else {
+    TABS = [
+      {k:'read',  name:'原文'},
+      {k:'study', name:'背单词', badge:d.words.length},
+      {k:'vocab', name:'词汇练习', badge:d.vocabQuiz.length},
+      {k:'trans', name:'汉译英'},
+      {k:'essay', name:'写作'}
+    ];
+  }
+  var firstTab = TABS[0].k;
   var v = $('#view-module');
   v.innerHTML =
     '<p class="crumb"><a href="#/">← 讲义库</a></p>'
@@ -301,10 +344,18 @@ function drawModule(meta, d){
     $$('.tab').forEach(function(x){ x.setAttribute('aria-selected', String(x===b)); });
     showTab(b.dataset.k);
   });
-  showTab('read');
+  showTab(firstTab);
 }
 function showTab(k){
   var p = $('#panel');
+  // notes-v1
+  if(k==='bg')     p.innerHTML = tabBg(MOD);
+  if(k==='text')   p.innerHTML = tabReadNoted(MOD);
+  if(k==='coll')   p.innerHTML = tabColl(MOD);
+  if(k==='nvocab') p.innerHTML = tabNoteVocab(MOD);
+  if(k==='sent')   p.innerHTML = tabSent(MOD);
+  if(k==='tw'){    p.innerHTML = tabTW(MOD); bindTW(); }
+  // legacy
   if(k==='read')  p.innerHTML = tabRead(MOD);
   if(k==='study') p.innerHTML = tabStudy(MOD);
   if(k==='vocab') p.innerHTML = tabVocab(MOD);
@@ -313,6 +364,124 @@ function showTab(k){
   if(k==='study') bindStudy();
   if(k==='vocab') bindVocab();
   window.scrollTo({top:0, behavior:'instant'});
+}
+
+/* ---------------- notes-v1 tabs ---------------- */
+function ntHead(zh, en, note){
+  return '<h3 class="sec">' + esc(zh)
+    + ' <span style="font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase">'
+    + esc(en||'') + '</span></h3>'
+    + (note ? '<p class="note">' + esc(note) + '</p>' : '');
+}
+function tabBg(d){
+  var out = ntHead('背景知识', 'Background');
+  d.background.forEach(function(g){
+    out += '<h4 class="grp">' + esc(g.title)
+      + (g.en ? ' <span>' + esc(g.en.toUpperCase()) + '</span>' : '')
+      + (g.note ? ' <span>' + esc(g.note) + '</span>' : '') + '</h4>';
+    g.items.forEach(function(it){
+      out += '<div class="ncard"><div class="t">' + esc(it.term) + '</div>'
+        + it.lines.map(function(l){ return '<p>' + esc(l) + '</p>'; }).join('')
+        + '</div>';
+    });
+  });
+  return out;
+}
+function tabReadNoted(d){
+  return ntHead('原文', 'Full text', d.byline)
+    + '<div class="article">'
+    + d.article.map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('')
+    + '</div>';
+}
+function tabColl(d){
+  var out = ntHead('词组整理', 'Collocations');
+  d.collocations.forEach(function(g){
+    out += '<h4 class="grp">' + esc(g.title)
+      + (g.en ? ' <span>' + esc(g.en.toUpperCase()) + '</span>' : '')
+      + (g.note ? ' <span>' + esc(g.note) + '</span>' : '') + '</h4>';
+    out += '<div class="ntable">';
+    g.items.forEach(function(it){
+      out += '<div class="nrow"><div class="p">' + esc(it[0]) + '</div>'
+        + '<div class="z">' + esc(it[1]) + '</div>'
+        + '<div class="n">' + esc(it[2]) + '</div></div>';
+    });
+    out += '</div>';
+  });
+  return out;
+}
+function tabNoteVocab(d){
+  var out = ntHead('生词学习', 'Vocabulary');
+  d.vocab.forEach(function(g){
+    out += '<h4 class="grp">' + esc(g.title)
+      + (g.en ? ' <span>' + esc(g.en.toUpperCase()) + '</span>' : '')
+      + (g.note ? ' <span>' + esc(g.note) + '</span>' : '') + '</h4>'
+      + '<div class="vcards">';
+    g.items.forEach(function(w){
+      out += '<div class="vcard"><div class="top">'
+        + '<span class="term">' + esc(w[0]) + '</span>'
+        + '<span class="ipa">' + esc(w[1]) + '</span>'
+        + '<span class="pos">' + esc(w[2]) + '</span></div>'
+        + '<p class="def">' + esc(w[3]) + '</p>'
+        + '<p class="quote">“' + esc(w[4]) + '”</p></div>';
+    });
+    out += '</div>';
+  });
+  return out;
+}
+function tabSent(d){
+  var out = ntHead('好句与模板', 'Sentences');
+  d.sentences.forEach(function(s, i){
+    out += '<div class="ncard"><div class="q">' + (i + 1) + '</div>'
+      + '<p class="quote" style="font-style:italic;font-family:var(--serif);font-size:15px">“'
+      + esc(s.quote) + '”</p>'
+      + '<p class="why">' + esc(s.why) + '</p>'
+      + (s.translation ? '<p class="zh">译：' + esc(s.translation) + '</p>' : '')
+      + (s.template ? '<p class="tpl">' + esc(s.template) + '</p>' : '')
+      + '</div>';
+  });
+  return out;
+}
+function tabTW(d){
+  var t = d.translation, w = d.writing;
+  var out = ntHead('翻译与写作', 'Translation & Writing');
+  out += '<h4 class="grp">汉译英 <span>TRANSLATION</span></h4>'
+    + '<div class="ncard"><p>' + esc(t.prompt) + '</p></div>'
+    + '<div class="actions"><button class="btn primary" id="tw-model">查看参考译文</button></div>'
+    + '<div id="tw-model-box"></div>';
+  if (t.notes && t.notes.length){
+    out += '<div class="ncard"><div class="t">对照检查</div>'
+      + t.notes.map(function(n){ return '<p>· ' + esc(n) + '</p>'; }).join('') + '</div>';
+  }
+  out += '<h4 class="grp">写作 <span>WRITING</span>'
+    + (w.words ? ' <span>' + esc(w.words) + '</span>' : '') + '</h4>'
+    + '<div class="ncard"><p>' + esc(w.prompt) + '</p></div>';
+  if (w.outline && w.outline.length){
+    out += '<div class="ncard"><div class="t">写作提纲</div>'
+      + w.outline.map(function(o){ return '<p>· ' + esc(o) + '</p>'; }).join('') + '</div>';
+  }
+  out += '<div class="actions"><button class="btn primary" id="tw-essay">查看参考范文</button></div>'
+    + '<div id="tw-essay-box"></div>';
+  return out;
+}
+function bindTW(){
+  var t = MOD.translation, w = MOD.writing;
+  var b1 = $('#tw-model');
+  if (b1) b1.addEventListener('click', function(){
+    $('#tw-model-box').innerHTML =
+      '<div class="model"><h4>参考译文</h4>' + esc(t.model) + '</div>';
+    this.disabled = true;
+  });
+  var b2 = $('#tw-essay');
+  if (b2) b2.addEventListener('click', function(){
+    var html = '<div class="model"><h4>参考范文</h4>' + esc(w.model) + '</div>';
+    if (w.templates && w.templates.length){
+      html += '<div class="model"><h4>可套用句式</h4>'
+        + w.templates.map(function(x){ return '<p>· ' + esc(x) + '</p>'; }).join('')
+        + '</div>';
+    }
+    $('#tw-essay-box').innerHTML = html;
+    this.disabled = true;
+  });
 }
 
 /* ---------------- tabs ---------------- */
