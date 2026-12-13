@@ -369,6 +369,29 @@
    ]
   }
  ],
+ "vocabDefs": {
+  "affirmative": "expressing agreement; a yes",
+  "analogues": "things similar to others in important respects",
+  "blur": "make a boundary less clear",
+  "compound": "a word made of two or more words joined together",
+  "consciousness": "the state of being aware of oneself and the world",
+  "contender": "a person or thing competing for a prize",
+  "deploy": "put something into use for a purpose",
+  "distinguish": "recognise or show the difference between things",
+  "governance": "the way an organisation or system is controlled",
+  "highlight": "draw attention to something",
+  "manosphere": "online communities centred on men, often hostile to women",
+  "millennia": "periods of a thousand years",
+  "outperform": "do better than someone or something",
+  "outshine": "be more impressive than someone or something",
+  "outsource": "have work done by an outside supplier",
+  "sceptic": "a person who doubts what other people believe",
+  "shortlist": "a small list of candidates chosen from a larger one",
+  "spur": "encourage something to happen faster",
+  "tech-adjacent": "close to or connected with technology",
+  "vexed": "difficult and much debated",
+  "wholesome": "good for your health, morals or well-being"
+ },
  "sentences": [
   {
    "quote": "In a world where the line between people and machines is more blurred than ever, Cambridge dictionary has sided with natural intelligence for its word of the year: human.",

@@ -309,11 +309,19 @@ function drawModule(meta, d){
   // notes-v1：与新版 PDF 一一对应的六段阅读器
   // 旧数据（content_*.py 导出的三模块）：保留原文/背单词/词汇练习/翻译/写作
   if (d.format === 'notes-v1') {
+    var seen = {}, wqCount = 0;
+    d.vocab.forEach(function (g) {
+      g.items.forEach(function (w) {
+        var k = String(w[0]).toLowerCase();
+        if (!seen[k]) { seen[k] = 1; wqCount++; }
+      });
+    });
     TABS = [
       {k:'bg',    name:'背景知识'},
       {k:'text',  name:'原文', badge:d.article.length},
       {k:'coll',  name:'词组整理', badge:d.counts.collocations},
       {k:'nvocab',name:'生词学习', badge:d.counts.words},
+      {k:'wquiz', name:'词汇练习', badge:wqCount},
       {k:'sent',  name:'好句与模板', badge:d.counts.sentences},
       {k:'tw',    name:'翻译与写作'}
     ];
@@ -353,6 +361,7 @@ function showTab(k){
   if(k==='text')   p.innerHTML = tabReadNoted(MOD);
   if(k==='coll')   p.innerHTML = tabColl(MOD);
   if(k==='nvocab') p.innerHTML = tabNoteVocab(MOD);
+  if(k==='wquiz'){ p.innerHTML = tabWQuiz(MOD); bindWQuiz(); }
   if(k==='sent')   p.innerHTML = tabSent(MOD);
   if(k==='tw'){    p.innerHTML = tabTW(MOD); bindTW(); }
   // legacy
@@ -428,6 +437,81 @@ function tabNoteVocab(d){
   });
   return out;
 }
+function wquizItems(d){
+  var seen = {}, out = [];
+  d.vocab.forEach(function(g){
+    g.items.forEach(function(w){
+      var key = String(w[0]).toLowerCase();
+      if (seen[key]) return;
+      seen[key] = 1;
+      // 优先用英文释义；没有就退回中文
+      var def = (d.vocabDefs && d.vocabDefs[w[0]]) || w[3];
+      out.push({word: w[0], def: def, group: g.title});
+    });
+  });
+  return out;
+}
+function tabWQuiz(d){
+  var items = wquizItems(d);
+  var out = ntHead('词汇练习', 'Vocabulary quiz',
+                   '根据英文释义写出单词；不区分大小写，忽略首尾空格。');
+  out += '<div class="ncard" style="background:var(--card)">';
+  items.forEach(function(it, i){
+    out += '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;'
+      + 'padding:9px 0;border-bottom:1px solid var(--rule)">'
+      + '<span style="color:var(--muted);font-family:var(--serif);font-size:12.5px;'
+      + 'min-width:22px">' + (i + 1) + '.</span>'
+      + '<span style="flex:1;min-width:220px;font-size:14px">' + esc(it.def) + '</span>'
+      + '<input class="blank" data-wq="' + i + '" autocomplete="off" spellcheck="false"'
+      + ' style="width:168px">'
+      + '<span data-wfb="' + i + '" style="font-size:12.5px;min-width:76px;'
+      + 'color:var(--muted)"></span>'
+      + '</div>';
+  });
+  out += '</div>'
+    + '<div class="scorebar"><span class="score" id="wq-score">—</span>'
+    + '<div class="bar"><i id="wq-bar"></i></div>'
+    + '<button class="btn primary" id="wq-submit">提交</button>'
+    + '<button class="btn" id="wq-show">显示答案</button></div>';
+  return out;
+}
+function bindWQuiz(){
+  var items = wquizItems(MOD);
+  function grade(reveal){
+    var got = 0;
+    items.forEach(function(it, i){
+      var inp = $('[data-wq="' + i + '"]');
+      var fb = $('[data-wfb="' + i + '"]');
+      if (!inp) return;
+      var want = it.word.toLowerCase();
+      if (reveal){
+        inp.value = it.word;
+        inp.classList.remove('wrong');
+        inp.classList.add('correct');
+        fb.textContent = '';
+        got++;
+        return;
+      }
+      var mine = (inp.value || '').trim().toLowerCase();
+      var ok = mine === want;
+      inp.classList.toggle('correct', ok);
+      inp.classList.toggle('wrong', !!mine && !ok);
+      fb.textContent = ok ? '✓' : (mine ? '✗ ' + it.word : '');
+      fb.style.color = ok ? 'var(--ok)' : 'var(--bad)';
+      if (ok) got++;
+    });
+    if (reveal){
+      $('#wq-score').textContent = '已显示答案';
+    } else {
+      $('#wq-score').textContent = got + ' / ' + items.length + ' 分';
+      $('#wq-bar').style.width = (100 * got / items.length) + '%';
+      setScore(MOD.id, 'wquiz', got, items.length);
+    }
+  }
+  $('#wq-submit').addEventListener('click', function(){ grade(false); });
+  $('#wq-show').addEventListener('click', function(){ grade(true); });
+}
+
 function tabSent(d){
   var out = ntHead('好句与模板', 'Sentences');
   d.sentences.forEach(function(s, i){
